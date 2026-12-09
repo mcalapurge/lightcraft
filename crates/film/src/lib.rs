@@ -15,6 +15,9 @@
 //! 1. **Film base.** The unexposed film (the border, orange on colour negative film) is the
 //!    brightest the scan gets and stands for scene black. Every channel is measured relative to
 //!    it, which also removes the orange mask ([`film::exposure`]).
+//!    [`measure`] reads it from the film's unexposed edge where the scan shows one, even on a
+//!    camera scan whose film sits in a holder ([`edge`]), and estimates it from the clearest
+//!    part of the picture otherwise.
 //! 2. **Levels.** Each channel's density range between its black and white points is mapped onto
 //!    the same [`RANGE_STOPS`] of scene brightness, so channels of unequal range (a scan whose
 //!    blue runs much denser than its red) come out balanced, and black and white land on 0 and 1
@@ -34,6 +37,7 @@
 
 pub mod analysis;
 pub mod color;
+pub mod edge;
 pub mod film;
 pub mod look;
 pub mod measure;
@@ -42,8 +46,9 @@ pub mod tone;
 
 pub use analysis::{Analysis, ValueHistogram};
 pub use color::Encoding;
+pub use edge::{FilmEdge, Region};
 pub use look::{Look, WbPreset};
-pub use measure::{MeasureOptions, Measurement};
+pub use measure::{MeasureOptions, Measured, Measurement};
 pub use preset::{PRESETS, Preset, SCAN_SPREAD, Sliders};
 pub use tone::Tone;
 
