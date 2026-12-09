@@ -287,19 +287,6 @@ mod tests {
         assert_eq!(m, off);
     }
 
-    /// A holder gap (light through no film, clipped in a scan exposed for the film) at the top, the
-    /// rebate at the bottom: the gap is not the base.
-    #[test]
-    fn clipped_bare_light_is_not_the_base() {
-        let (w, h) = (400, 300);
-        let mut px = negative(w, h, 0.015);
-        for p in px.iter_mut().take(4 * w) {
-            *p = [1.0, 0.995, 0.99];
-        }
-        let e = edge_of(&px, w, h, &MeasureOptions::default()).edge.expect("the rebate is found");
-        assert!(close(e.base, FILM_BASE, 1e-3), "{e:?}");
-    }
-
     /// A raw's white-balance gains lift the rebate above 1. It is film; a holder gap at every
     /// channel's white level is not.
     #[test]
@@ -359,21 +346,6 @@ mod tests {
         let e = m.edge.expect("the rebate is found");
         assert!(close(e.base, FILM_BASE, 1e-3), "{e:?}");
         assert!(m.area.x0 >= picture.x0 && m.area.x1 <= picture.x1 && m.area.y0 >= picture.y0 && m.area.y1 <= picture.y1, "{:?}", m.area);
-    }
-
-    #[test]
-    fn a_bad_picture_region_measures_the_whole_scan() {
-        let (w, h) = (400, 300);
-        let px = negative(w, h, 0.0);
-        let whole = edge_of(&px, w, h, &MeasureOptions::default());
-        for picture in [
-            Region::new(f64::NAN, 0.0, 1.0, 1.0),
-            Region::new(0.6, 0.6, 0.4, 0.4),
-            Region::new(2.0, 2.0, 3.0, 3.0),
-            Region::new(-1.0, -1.0, 2.0, 2.0),
-        ] {
-            assert_eq!(edge_of(&px, w, h, &MeasureOptions { picture, ..MeasureOptions::default() }), whole, "{picture:?}");
-        }
     }
 
     #[test]

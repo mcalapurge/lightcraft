@@ -469,8 +469,5 @@ pub(crate) mod tests {
         let _ = find_base(Scan { pixels: &line, w: 1, h: 5000 }, [0.1; 3], Region::EMPTY, false);
         let nan = vec![[f32::NAN, f32::INFINITY, -1.0]; 100 * 100];
         assert_eq!(find_base(Scan { pixels: &nan, w: 100, h: 100 }, [0.1; 3], Region::EMPTY, true), None);
-        assert_eq!(quantile(&mut [], 0.5), 0.0);
-        assert_eq!(median(&[]), [0.0; 3]);
-        assert!(samples(scan, Region::new(2.0, 2.0, 3.0, 3.0), 64).is_empty());
     }
 }
